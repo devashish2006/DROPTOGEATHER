@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@theme {
+  --color-brand-50: #f4f2ff;
+  --color-brand-100: #ebe7ff;
+  --color-brand-200: #d8d1ff;
+  --color-brand-300: #b9acff;
+  --color-brand-400: #9480fc;
+  --color-brand-500: #7558f6;
+  --color-brand-600: #6440ea;
+  --color-brand-700: #5430cf;
+  --color-brand-800: #4529a8;
+  --color-brand-900: #3a2687;
+
+  --color-ink-950: #0b0b12;
+  --color-ink-900: #15151f;
+  --color-ink-700: #3b3b4a;
+  --color-ink-500: #6b6b7b;
+  --color-ink-400: #8e8e9c;
+  --color-line: #e8e8ee;
+  --color-canvas: #fafafb;
+
+  --shadow-soft: 0 1px 2px rgb(16 16 32 / 0.04), 0 4px 16px -4px rgb(16 16 32 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(16 16 32 / 0.04), 0 12px 32px -8px rgb(16 16 32 / 0.12);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: -400px 0;
+    }
+    to {
+      background-position: 400px 0;
+    }
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink-900);
+}
+
+::selection {
+  background: var(--color-brand-200);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(11 11 18 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.bg-grid {
+  background-image: linear-gradient(to right, rgb(16 16 32 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(16 16 32 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f1f4 0px, #e7e7ec 120px, #f1f1f4 240px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
