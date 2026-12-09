@@ -194,7 +194,7 @@ export function PublicGallery({ token, gallery }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={gallery.coverUrl} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-60" />
         ) : (
-          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-700 via-brand-500 to-fuchsia-500 opacity-90" />
+          <div className="absolute inset-0 -z-10 bg-brand-800" />
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950/85 via-ink-950/30 to-ink-950/10" />
         <div className="mx-auto flex min-h-[260px] max-w-7xl flex-col justify-end px-4 pt-16 pb-8 sm:min-h-[340px] sm:px-6 sm:pb-12">
@@ -281,6 +281,7 @@ export function PublicGallery({ token, gallery }) {
                   token={token}
                   selectMode={selectMode}
                   selected={selected.has(file.id)}
+                  priority={index < 6}
                   canDownload={allowDownloads}
                   onToggle={() => toggle(file.id)}
                   onOpen={() => setLightbox(index)}
@@ -356,7 +357,18 @@ function Empty({ icon: Icon, title, body, children }) {
   );
 }
 
-function Tile({ file, token, selectMode, selected, canDownload, onToggle, onOpen, onBroken }) {
+function Tile({ file, token, selectMode, selected, canDownload, priority, onToggle, onOpen, onBroken }) {
+  // Videos only start downloading once they are near the viewport (a grid of 60 would otherwise
+  // open 60 connections at once and starve the images).
+  const [near, setNear] = useState(false);
+  const holder = useRef(null);
+  useEffect(() => {
+    const el = holder.current;
+    if (!el || file.kind !== "video") return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "600px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [file.kind]);
   // Remember WHICH url failed: once a refresh swaps in a new signed URL, the media gets another chance.
   const [failedUrl, setFailedUrl] = useState(null);
   const [loaded, setLoaded] = useState(false);
@@ -368,7 +380,7 @@ function Tile({ file, token, selectMode, selected, canDownload, onToggle, onOpen
   }
 
   return (
-    <li className="group relative mb-3 break-inside-avoid">
+    <li ref={holder} className="group relative mb-3 break-inside-avoid">
       <div
         className={cn(
           "relative overflow-hidden rounded-2xl bg-zinc-200 shadow-soft transition-all duration-300",
@@ -391,6 +403,7 @@ function Tile({ file, token, selectMode, selected, canDownload, onToggle, onOpen
             </div>
           ) : file.kind === "video" ? (
             <div className="relative aspect-video bg-ink-950">
+              {near && (
               <video
                 src={`${file.previewUrl}#t=0.1`}
                 preload="metadata"
@@ -400,6 +413,7 @@ function Tile({ file, token, selectMode, selected, canDownload, onToggle, onOpen
                 onLoadedData={() => setLoaded(true)}
                 onError={fail}
               />
+              )}
               <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/40 to-transparent">
                 <span className="flex size-12 items-center justify-center rounded-full bg-white/90 shadow-lift backdrop-blur transition-transform group-hover:scale-110">
                   <Play className="ml-0.5 size-5 fill-ink-950 text-ink-950" aria-hidden="true" />
@@ -411,7 +425,8 @@ function Tile({ file, token, selectMode, selected, canDownload, onToggle, onOpen
             <img
               src={file.previewUrl}
               alt={file.name}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
               decoding="async"
               onLoad={() => setLoaded(true)}
               onError={fail}

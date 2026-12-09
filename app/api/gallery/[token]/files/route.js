@@ -39,28 +39,19 @@ export async function GET(request, { params }) {
   const { data: rows, error, count } = await query;
   if (error) return apiError("Could not load the gallery", 500);
 
-  const files = await Promise.all(
-    rows.map(async (f) => {
-      let previewUrl = null;
-      try {
-        previewUrl = await ctx.storage.generateDownloadUrl(f.object_key, {
-          contentType: f.mime_type,
-          expiresIn: PREVIEW_URL_TTL_SECONDS,
-        });
-      } catch {
-        previewUrl = null;
-      }
-      return {
-        id: f.id,
-        name: f.original_filename,
-        mimeType: f.mime_type,
-        kind: f.mime_type.startsWith("video/") ? "video" : "image",
-        size: Number(f.file_size_bytes),
-        createdAt: f.completed_at || f.created_at,
-        previewUrl,
-      };
-    })
+  const urls = await ctx.storage.generateDownloadUrls(
+    rows.map((f) => f.object_key),
+    { contentTypes: Object.fromEntries(rows.map((f) => [f.object_key, f.mime_type])), expiresIn: PREVIEW_URL_TTL_SECONDS }
   );
+  const files = rows.map((f) => ({
+    id: f.id,
+    name: f.original_filename,
+    mimeType: f.mime_type,
+    kind: f.mime_type.startsWith("video/") ? "video" : "image",
+    size: Number(f.file_size_bytes),
+    createdAt: f.completed_at || f.created_at,
+    previewUrl: urls.get(f.object_key) ?? null,
+  }));
 
   const nextOffset = offset + rows.length < (count ?? 0) ? offset + rows.length : null;
   return json({ files, total: count ?? 0, nextOffset, allowDownloads: ctx.link.allow_downloads, expiresAt: ctx.link.expires_at });

@@ -19,7 +19,7 @@ export function EventStatusBadge({ state }) {
 }
 
 const gradients = [
-  "from-brand-200 via-fuchsia-100 to-amber-100",
+  "from-brand-200 to-brand-50",
   "from-sky-200 via-indigo-100 to-violet-100",
   "from-emerald-200 via-teal-100 to-sky-100",
   "from-amber-200 via-rose-100 to-pink-100",

@@ -44,7 +44,7 @@ export default async function PublicUploadPage({ params }) {
             <div className="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent" />
           </div>
         ) : (
-          <div className="relative h-32 overflow-hidden bg-gradient-to-br from-brand-100 via-fuchsia-50 to-amber-50 sm:h-40">
+          <div className="relative h-32 overflow-hidden bg-gradient-to-br from-brand-100 to-brand-50 sm:h-40">
             <div className="bg-grid absolute inset-0 opacity-60" />
             <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent" />
           </div>

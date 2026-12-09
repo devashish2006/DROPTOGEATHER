@@ -73,15 +73,15 @@ export function ProgressBar({ value, className, tone = "brand" }) {
   );
 }
 
-export function Logo({ className, withText = true }) {
+export function Logo({ className, withText = true, tone = "light" }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="#0b0b12" />
-        <path d="M16 7.5c3.6 4.3 6.5 8 6.5 11.4a6.5 6.5 0 0 1-13 0c0-3.4 2.9-7.1 6.5-11.4Z" fill="#9480fc" />
+        <rect width="32" height="32" rx="9" fill={tone === "dark" ? "#ffffff14" : "#08080f"} />
+        <path d="M16 7.5c3.6 4.3 6.5 8 6.5 11.4a6.5 6.5 0 0 1-13 0c0-3.4 2.9-7.1 6.5-11.4Z" fill={tone === "dark" ? "#a5acff" : "#7f83fa"} />
         <path d="M16 13.5c2 2.4 3.4 4.4 3.4 6.1a3.4 3.4 0 0 1-6.8 0c0-1.7 1.4-3.7 3.4-6.1Z" fill="#fff" />
       </svg>
-      {withText && <span className="text-[17px] font-semibold tracking-tight text-ink-950">DropTogether</span>}
+      {withText && <span className={cn("text-[17px] font-semibold tracking-tight", tone === "dark" ? "text-white" : "text-ink-950")}>DropTogether</span>}
     </span>
   );
 }

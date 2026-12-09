@@ -9,6 +9,9 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  compress: true,
+  // Ship only the icons / date helpers that are actually used.
+  experimental: { optimizePackageImports: ["lucide-react", "date-fns"] },
   // archiver streams ZIP files in route handlers; keep it as a plain Node dependency.
   serverExternalPackages: ["archiver"],
   async headers() {

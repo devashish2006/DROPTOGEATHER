@@ -50,29 +50,22 @@ export async function GET(request, { params }) {
   const { storage, response } = await loadStorage(auth.user.id, event);
   if (response) return response;
 
-  const files = await Promise.all(
-    rows.map(async (f) => {
-      let previewUrl = null;
-      if (storage) {
-        try {
-          // 1-hour inline URLs so the gallery stays usable; the UI refreshes them periodically.
-          previewUrl = await storage.generateDownloadUrl(f.object_key, { contentType: f.mime_type, expiresIn: 3600 });
-        } catch {
-          previewUrl = null;
-        }
-      }
-      return {
-        id: f.id,
-        name: f.original_filename,
-        mimeType: f.mime_type,
-        kind: f.mime_type.startsWith("video/") ? "video" : "image",
-        size: Number(f.file_size_bytes),
-        uploaderName: f.uploader_name,
-        createdAt: f.completed_at || f.created_at,
-        previewUrl,
-      };
-    })
-  );
+  const urls = storage
+    ? await storage.generateDownloadUrls(
+        rows.map((f) => f.object_key),
+        { contentTypes: Object.fromEntries(rows.map((f) => [f.object_key, f.mime_type])), expiresIn: 3600 }
+      )
+    : new Map();
+  const files = rows.map((f) => ({
+    id: f.id,
+    name: f.original_filename,
+    mimeType: f.mime_type,
+    kind: f.mime_type.startsWith("video/") ? "video" : "image",
+    size: Number(f.file_size_bytes),
+    uploaderName: f.uploader_name,
+    createdAt: f.completed_at || f.created_at,
+    previewUrl: urls.get(f.object_key) ?? null,
+  }));
 
   const nextOffset = offset + rows.length < (count ?? 0) ? offset + rows.length : null;
   return json({ files, total: count ?? 0, nextOffset });

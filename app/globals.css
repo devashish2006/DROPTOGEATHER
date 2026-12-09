@@ -3,30 +3,32 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-display), ui-serif, Georgia, serif;
 }
 
 @theme {
-  --color-brand-50: #f4f2ff;
-  --color-brand-100: #ebe7ff;
-  --color-brand-200: #d8d1ff;
-  --color-brand-300: #b9acff;
-  --color-brand-400: #9480fc;
-  --color-brand-500: #7558f6;
-  --color-brand-600: #6440ea;
-  --color-brand-700: #5430cf;
-  --color-brand-800: #4529a8;
-  --color-brand-900: #3a2687;
+  --color-brand-50: #f1f2ff;
+  --color-brand-100: #e4e6ff;
+  --color-brand-200: #cacfff;
+  --color-brand-300: #a5acff;
+  --color-brand-400: #7f83fa;
+  --color-brand-500: #5b5cf0;
+  --color-brand-600: #4840dc;
+  --color-brand-700: #3b32b8;
+  --color-brand-800: #322c91;
+  --color-brand-900: #2b2873;
 
-  --color-ink-950: #0b0b12;
-  --color-ink-900: #15151f;
-  --color-ink-700: #3b3b4a;
-  --color-ink-500: #6b6b7b;
-  --color-ink-400: #8e8e9c;
-  --color-line: #e8e8ee;
-  --color-canvas: #fafafb;
+  --color-ink-950: #08080f;
+  --color-ink-900: #14141d;
+  --color-ink-800: #20202c;
+  --color-ink-700: #3a3a49;
+  --color-ink-500: #666675;
+  --color-ink-400: #8b8b99;
+  --color-line: #e9e6df;
+  --color-canvas: #f8f7f3;
 
-  --shadow-soft: 0 1px 2px rgb(16 16 32 / 0.04), 0 4px 16px -4px rgb(16 16 32 / 0.06);
-  --shadow-lift: 0 1px 2px rgb(16 16 32 / 0.04), 0 12px 32px -8px rgb(16 16 32 / 0.12);
+  --shadow-soft: 0 1px 2px rgb(16 14 32 / 0.04), 0 4px 16px -4px rgb(16 14 32 / 0.07);
+  --shadow-lift: 0 1px 2px rgb(16 14 32 / 0.05), 0 18px 40px -12px rgb(16 14 32 / 0.18);
 
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
@@ -56,8 +58,9 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background: #fdfcfa;
   color: var(--color-ink-900);
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
@@ -81,7 +84,7 @@ dialog::backdrop {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #f1f1f4 0px, #e7e7ec 120px, #f1f1f4 240px);
+  background: linear-gradient(90deg, #f1efea 0px, #e6e3dc 120px, #f1efea 240px);
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
 }
@@ -94,3 +97,17 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Display face for headlines */
+.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; }
+/* Skip rendering work for below-the-fold sections until they approach the viewport. */
+.defer-paint { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+
+/* Thin route-change progress bar */
+.route-progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 100; overflow: hidden; pointer-events: none; }
+.route-progress::before {
+  content: ""; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-brand-500), var(--color-brand-300), transparent);
+  animation: route-slide 1s ease-in-out infinite;
+}
+@keyframes route-slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }

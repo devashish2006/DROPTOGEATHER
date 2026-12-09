@@ -13,16 +13,14 @@ export default function AuthLayout({ children }) {
         </main>
         <p className="text-xs text-ink-400">Your files stay in your own storage bucket.</p>
       </div>
-      <aside className="relative hidden overflow-hidden bg-ink-950 lg:block" aria-hidden="true">
-        <div className="bg-grid absolute inset-0 opacity-[0.08] invert" />
-        <div className="absolute -top-24 -right-24 size-[520px] rounded-full bg-brand-600/30 blur-3xl" />
-        <div className="absolute -bottom-32 -left-20 size-[420px] rounded-full bg-fuchsia-500/20 blur-3xl" />
-        <div className="relative flex h-full flex-col justify-end p-14 text-white">
-          <blockquote className="max-w-md text-2xl leading-snug font-medium tracking-tight">
-            &ldquo;We put the QR code on every table. By the next morning we had 1,400 photos and 90 videos from 160 guests,
-            all in one place.&rdquo;
-          </blockquote>
-          <p className="mt-5 text-sm text-zinc-400">How DropTogether is meant to feel at your next event.</p>
+      <aside className="hidden bg-ink-950 lg:flex" aria-hidden="true">
+        <div className="flex h-full w-full flex-col justify-end p-14 text-white">
+          <p className="font-display text-4xl leading-tight">One link for every photo and video from your event.</p>
+          <ul className="mt-8 flex max-w-md flex-col gap-3 text-[15px] text-zinc-400">
+            <li>Guests upload from their phones. No app or account.</li>
+            <li>Files go to your own Supabase, R2, S3 or B2 bucket.</li>
+            <li>Originals stay untouched, in full quality.</li>
+          </ul>
         </div>
       </aside>
     </div>

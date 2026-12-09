@@ -52,7 +52,7 @@ function UserBlock({ name, email }) {
     .join("");
   return (
     <div className="flex items-center gap-3 rounded-xl p-2">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-fuchsia-400 text-xs font-semibold text-white">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
         {initials}
       </div>
       <div className="min-w-0 flex-1">

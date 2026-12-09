@@ -1,28 +1,19 @@
 import { SiteFooter, SiteHeader } from "@/components/landing/site-header";
 import { Hero } from "@/components/landing/hero";
-import { Faq, Features, FinalCta, HowItWorks, Ownership, R2Explainer } from "@/components/landing/sections";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { Faq, Features, FinalCta, Ownership, Providers, Showcase, Speed } from "@/components/landing/sections";
 
-async function isSignedIn() {
-  try {
-    const { user } = await getCurrentUser();
-    return Boolean(user);
-  } catch {
-    return false;
-  }
-}
-
-export default async function LandingPage() {
-  const signedIn = await isSignedIn();
+// Fully static: prerendered once and served from the edge (no per-request auth lookup).
+export default function LandingPage() {
   return (
     <>
-      <SiteHeader signedIn={signedIn} />
+      <SiteHeader />
       <main className="flex-1">
         <Hero />
-        <HowItWorks />
+        <Providers />
+        <Showcase />
         <Features />
+        <Speed />
         <Ownership />
-        <R2Explainer />
         <Faq />
         <FinalCta />
       </main>

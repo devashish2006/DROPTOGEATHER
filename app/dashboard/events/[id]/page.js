@@ -9,9 +9,13 @@ export const metadata = { title: "Event" };
 export default async function EventPage({ params }) {
   const { id } = await params;
   const { user } = await getCurrentUser();
-  const event = await getEventForUser(id, user.id);
+  // Independent lookups run in parallel (event ownership is still enforced by getEventForUser,
+  // and the link is only ever rendered if the event was found).
+  const [event, linkRow] = await Promise.all([
+    getEventForUser(id, user.id),
+    getGalleryLinkForEvent(id).catch(() => null), // a missing gallery table must never break the page
+  ]);
   if (!event) notFound();
-  // Never let a missing gallery table/link break the event page itself.
-  const link = shapeOwnerLink(await getGalleryLinkForEvent(event.id).catch(() => null));
+  const link = shapeOwnerLink(linkRow);
   return <EventDetail key={event.id} initialEvent={event} initialGalleryLink={link} />;
 }

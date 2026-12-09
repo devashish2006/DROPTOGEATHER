@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/form";
 import { ProgressBar } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils/cn";
 
-const CONCURRENCY = 3;
+const CONCURRENCY = 4;
 const BATCH = 20;
 const NAME_KEY = "droptogether:uploader-name";
 
@@ -146,18 +146,38 @@ export function Uploader({ slug, maxFileBytes }) {
   const runUpload = useCallback(
     async (item) => {
       activeRef.current += 1;
+      let slotHeld = true;
+      // The network slot is only needed while bytes are in flight; free it as soon as they are
+      // sent so the next file starts while this one is being verified.
+      const releaseSlot = () => {
+        if (!slotHeld) return;
+        slotHeld = false;
+        activeRef.current -= 1;
+        setItems((l) => [...l]); // nudge the pump
+      };
       update(item.id, { status: "uploading", progress: 0, error: null });
+      let lastPaint = 0;
+      let lastPct = 0;
       try {
-        await putWithProgress(item.upload.url, item.file, item.upload.headers, (p) => update(item.id, { progress: p * 100 }));
+        await putWithProgress(item.upload.url, item.file, item.upload.headers, (p) => {
+          // Re-rendering the whole list on every progress event is the main UI cost: throttle it.
+          const pct = p * 100;
+          const now = performance.now();
+          if (pct - lastPct < 1 && now - lastPaint < 150) return;
+          lastPaint = now;
+          lastPct = pct;
+          update(item.id, { progress: pct });
+        });
         update(item.id, { status: "verifying", progress: 100 });
+        releaseSlot();
         await apiFetch("/api/uploads/complete", { method: "POST", body: { fileId: item.fileId, token: item.token } });
         update(item.id, { status: "done", file: null });
       } catch (e) {
         update(item.id, { status: "error", final: false, error: e.message || "Upload failed" });
       } finally {
-        activeRef.current -= 1;
+        releaseSlot();
         startedRef.current.delete(item.id);
-        setItems((l) => [...l]); // nudge the pump
+        setItems((l) => [...l]);
       }
     },
     [update]

@@ -298,8 +298,18 @@ export function Gallery({ eventId, uploadUrl, onCountChange }) {
 
 function GalleryTile({ file, selected, selectionMode, onToggle, onOpen, eventId }) {
   const [broken, setBroken] = useState(false);
+  // Only start downloading a video once it is near the viewport.
+  const [near, setNear] = useState(false);
+  const holder = useRef(null);
+  useEffect(() => {
+    const el = holder.current;
+    if (!el || file.kind !== "video") return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: "600px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [file.kind]);
   return (
-    <li className="group relative mb-3 break-inside-avoid">
+    <li ref={holder} className="group relative mb-3 break-inside-avoid">
       <div
         className={cn(
           "relative overflow-hidden rounded-xl border bg-zinc-100 transition-all",
@@ -320,7 +330,8 @@ function GalleryTile({ file, selected, selectionMode, onToggle, onOpen, eventId 
               </span>
             </div>
           ) : file.kind === "video" ? (
-            <div className="relative">
+            <div className="relative min-h-32 bg-ink-950">
+              {near && (
               <video
                 src={`${file.previewUrl}#t=0.1`}
                 preload="metadata"
@@ -329,6 +340,7 @@ function GalleryTile({ file, selected, selectionMode, onToggle, onOpen, eventId 
                 className="block w-full"
                 onError={() => setBroken(true)}
               />
+              )}
               <span className="absolute inset-0 flex items-center justify-center">
                 <span className="flex size-10 items-center justify-center rounded-full bg-white/85 shadow-soft backdrop-blur">
                   <Play className="size-4 fill-ink-950 text-ink-950" aria-hidden="true" />
