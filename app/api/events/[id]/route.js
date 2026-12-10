@@ -5,6 +5,7 @@ import { getEventForUser } from "@/lib/events/server";
 import { getStorageForConnection } from "@/lib/storage/connections";
 import { describeStorageError } from "@/lib/storage";
 import { eventPrefix } from "@/lib/security/ids";
+import { logActivity } from "@/lib/activity/server";
 
 export const runtime = "nodejs";
 
@@ -55,7 +56,7 @@ export async function DELETE(request, { params }) {
   const { id } = await params;
   const force = new URL(request.url).searchParams.get("force") === "true";
 
-  const event = await getOwnedEvent(id, auth.user.id, "id, storage_connection_id");
+  const event = await getOwnedEvent(id, auth.user.id, "id, storage_connection_id, title");
   if (!event) return apiError("Event not found", 404);
 
   let storageError = null;
@@ -76,5 +77,6 @@ export async function DELETE(request, { params }) {
   const admin = createAdminClient();
   const { error } = await admin.from("events").delete().eq("id", id).eq("user_id", auth.user.id);
   if (error) return apiError("Could not delete the event", 500);
+  logActivity(request.headers, { userId: auth.user.id, action: "event_deleted", details: { eventId: id, title: event.title } });
   return json({ ok: true, storageWarning: storageError });
 }

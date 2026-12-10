@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarHeart, Database, LayoutGrid, LogOut, Menu, Plus, X } from "lucide-react";
+import { CalendarHeart, Database, LayoutGrid, LogOut, Menu, Plus, ShieldCheck, X } from "lucide-react";
 import { Logo } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
@@ -14,10 +14,13 @@ const nav = [
   { href: "/dashboard/storage", label: "Storage", icon: Database },
 ];
 
-function NavLinks({ pathname, storageOk, onNavigate }) {
+const adminNav = { href: "/dashboard/admin", label: "Admin", icon: ShieldCheck };
+
+function NavLinks({ pathname, storageOk, isAdmin, onNavigate }) {
+  const items = isAdmin ? [...nav, adminNav] : nav;
   return (
     <ul className="flex flex-col gap-0.5">
-      {nav.map((item) => {
+      {items.map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <li key={item.href}>
@@ -73,7 +76,7 @@ function UserBlock({ name, email }) {
   );
 }
 
-export function DashboardShell({ user, storageOk, children }) {
+export function DashboardShell({ user, storageOk, isAdmin = false, children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -93,7 +96,7 @@ export function DashboardShell({ user, storageOk, children }) {
         <Plus className="size-4" aria-hidden="true" /> New event
       </Button>
       <nav aria-label="Dashboard">
-        <NavLinks pathname={pathname} storageOk={storageOk} onNavigate={onNavigate} />
+        <NavLinks pathname={pathname} storageOk={storageOk} isAdmin={isAdmin} onNavigate={onNavigate} />
       </nav>
       <div className="mt-auto border-t border-line pt-3">
         <UserBlock name={user.name} email={user.email} />

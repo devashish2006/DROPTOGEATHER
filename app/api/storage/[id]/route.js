@@ -14,6 +14,7 @@ import {
   toPublicConnection,
 } from "@/lib/storage/connections";
 import { enforceRateLimits, LIMITS } from "@/lib/security/rate-limit";
+import { logActivity } from "@/lib/activity/server";
 
 export const runtime = "nodejs";
 
@@ -164,5 +165,6 @@ export async function DELETE(request, { params }) {
     if (error.code === "23503") return apiError("An event uses this connection.", 409, "IN_USE");
     return apiError("Could not remove the connection", 500);
   }
+  logActivity(request.headers, { userId, action: "storage_removed", details: { provider: row.provider, bucket: row.bucket_name } });
   return json({ ok: true });
 }

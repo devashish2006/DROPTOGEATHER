@@ -5,6 +5,7 @@ import { generateSlug } from "@/lib/security/ids";
 import { listEventsForUser } from "@/lib/events/server";
 import { getAppUrl } from "@/lib/env";
 import { publicUploadUrl } from "@/lib/utils/events";
+import { logActivity } from "@/lib/activity/server";
 
 export const runtime = "nodejs";
 
@@ -74,6 +75,7 @@ export async function POST(request) {
       .single();
 
     if (!error) {
+      logActivity(request.headers, { userId, action: "event_created", details: { eventId: data.id, title: data.title } });
       return json({ event: data, uploadUrl: publicUploadUrl(getAppUrl(), data.slug) }, { status: 201 });
     }
     if (error.code !== "23505") return apiError("Could not create the event", 500);

@@ -98,6 +98,8 @@ The schema lives in `supabase/migrations/`. Apply the files **in order** with **
 
 `20261209000000_init.sql` creates `profiles`, `storage_connections`, `events`, `uploaded_files`, `rate_limits`, the `event_file_stats` view, RLS policies, a trigger that creates a profile per new user, and three service-role-only functions: `check_rate_limit`, `reserve_upload` (atomic quota reservation with row locking) and `event_storage_usage`.
 
+`20261212000000_admin_activity.sql` adds the admin panel's data: an `activity_log` table (sign-ins, sign-outs, event, storage and sharing actions, each with coarse location from the host's geo headers, a hashed IP and the user agent), `last_seen_at` / `last_country` / `last_city` on `profiles`, and two service-role-only functions, `admin_overview` and `admin_user_stats`. Location is filled in only where the host sends geo headers (Vercel's `x-vercel-ip-*` or Cloudflare's `cf-ip*`); locally it shows as Unknown.
+
 `20261210000000_multi_provider_storage.sql` turns `storage_connections` into a multi-provider, multi-connection table:
 
 | Column | Notes |
@@ -226,6 +228,7 @@ Without CORS, uploads fail in the browser with a network error even though *Test
 | `STORAGE_ENCRYPTION_KEY` | **server only** | 32 random bytes, base64 or 64-char hex; encrypts every provider's secret. Generate: `npm run gen:key`. Falls back to the old name `R2_ENCRYPTION_KEY` |
 | `NEXT_PUBLIC_APP_URL` | links, QR, metadata | e.g. `https://droptogether.example.com` (no trailing slash) |
 | `MAX_UPLOAD_MB` | server (optional) | per-file limit, default `100` |
+| `ADMIN_EMAILS` | server (optional) | comma-separated emails allowed into the admin panel at `/dashboard/admin`; the email must be confirmed. Defaults to the project owner |
 
 `.env.local` is git-ignored. **Never commit it.** Changing `STORAGE_ENCRYPTION_KEY` makes saved storage secrets undecryptable, and organizers would have to re-enter them, so store the key in a secrets manager.
 

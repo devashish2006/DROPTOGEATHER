@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { apiError, getOwnedEvent, json, readJson, requireUser } from "@/lib/utils/api";
 import { galleryShareCreateSchema, galleryShareUpdateSchema, zodMessage } from "@/lib/validation/schemas";
 import { generateGalleryToken, getGalleryLinkForEvent, shapeOwnerLink } from "@/lib/gallery/server";
+import { logActivity } from "@/lib/activity/server";
 
 export const runtime = "nodejs";
 
@@ -14,7 +15,7 @@ async function authorize(request, params) {
   const { id } = await params;
   const event = await getOwnedEvent(id, auth.user.id, "id");
   if (!event) return { response: apiError("Event not found", 404) };
-  return { eventId: event.id };
+  return { eventId: event.id, userId: auth.user.id };
 }
 
 /** The event's public gallery link (live, or the last revoked one), or null if never shared. */
@@ -75,7 +76,10 @@ export async function POST(request, { params }) {
       })
       .select(LINK_COLUMNS)
       .single();
-    if (!error) return json({ link: shapeOwnerLink(data) }, { status: 201 });
+    if (!error) {
+      logActivity(request.headers, { userId: ctx.userId, action: "gallery_shared", details: { eventId: ctx.eventId } });
+      return json({ link: shapeOwnerLink(data) }, { status: 201 });
+    }
     if (error.code === "23505" && /event_id|one_live/i.test(`${error.message} ${error.details}`)) {
       return apiError("This event already has a gallery link.", 409, "ALREADY_SHARED");
     }

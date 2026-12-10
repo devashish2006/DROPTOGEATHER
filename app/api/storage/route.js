@@ -5,6 +5,7 @@ import { encryptSecret } from "@/lib/security/encryption";
 import { createStorageProvider } from "@/lib/storage";
 import { listConnectionsForUser, PUBLIC_CONNECTION_COLUMNS, successMessage, toPublicConnection } from "@/lib/storage/connections";
 import { enforceRateLimits, LIMITS } from "@/lib/security/rate-limit";
+import { logActivity } from "@/lib/activity/server";
 
 export const runtime = "nodejs";
 
@@ -79,5 +80,6 @@ export async function POST(request) {
     return apiError("Could not save the storage connection", 500);
   }
 
+  logActivity(request.headers, { userId, action: "storage_connected", details: { provider: data.provider, bucket: data.bucket_name } });
   return json({ connection: toPublicConnection(data, 0), message: successMessage(input, test.warnings) }, { status: 201 });
 }
