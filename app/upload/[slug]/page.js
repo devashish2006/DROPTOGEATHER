@@ -6,6 +6,7 @@ import { getPublicEventBySlug } from "@/lib/events/server";
 import { getMaxFileBytes } from "@/lib/validation/files";
 import { EVENT_STATE_LABELS, UPLOAD_ERROR_MESSAGES } from "@/lib/utils/events";
 import { Logo } from "@/components/ui/primitives";
+import { CoverImage } from "@/components/ui/cover-image";
 import { Uploader } from "@/components/upload/uploader";
 
 export const dynamic = "force-dynamic";
@@ -38,10 +39,9 @@ export default async function PublicUploadPage({ params }) {
     <div className="min-h-dvh bg-white">
       <div className="relative">
         {event.coverUrl ? (
-          <div className="relative h-48 overflow-hidden sm:h-64">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={event.coverUrl} alt="" className="size-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/10 to-transparent" />
+          <div className="relative h-56 overflow-hidden sm:h-80">
+            <CoverImage src={event.coverUrl} />
+            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent sm:h-20" />
           </div>
         ) : (
           <div className="relative h-32 overflow-hidden bg-gradient-to-br from-brand-100 to-brand-50 sm:h-40">

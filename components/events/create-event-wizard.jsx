@@ -15,6 +15,7 @@ import { COVER_EXTENSIONS, COVER_MAX_BYTES, getExtension } from "@/lib/validatio
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { Badge, Card } from "@/components/ui/primitives";
+import { CoverImage } from "@/components/ui/cover-image";
 import { ProviderLogo } from "@/components/storage/provider-logo";
 import { SharePanel } from "./share-panel";
 import { cn } from "@/lib/utils/cn";
@@ -168,9 +169,8 @@ export function CreateEventWizard({ connections = [] }) {
                 Cover image <span className="ml-1 font-normal text-ink-400">Optional</span>
               </span>
               {coverPreview ? (
-                <div className="relative overflow-hidden rounded-xl border border-line">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={coverPreview} alt="Cover preview" className="aspect-[16/7] w-full object-cover" />
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-line">
+                  <CoverImage src={coverPreview} alt="Cover preview" />
                   <button
                     type="button"
                     onClick={() => setCover(null)}

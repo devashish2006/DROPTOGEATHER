@@ -4,6 +4,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { Check, ImageIcon, Link2, Share2 } from "lucide-react";
 import { Badge } from "@/components/ui/primitives";
+import { CoverImage } from "@/components/ui/cover-image";
 import { useShare } from "@/hooks/use-share";
 import { formatBytes } from "@/lib/validation/files";
 import { EVENT_STATE_LABELS } from "@/lib/utils/events";
@@ -37,8 +38,7 @@ export function EventCard({ event }) {
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lift">
       <div className={`relative aspect-[16/9] overflow-hidden bg-gradient-to-br ${gradientFor(event.id)}`}>
         {event.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={event.coverUrl} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <CoverImage src={event.coverUrl} imgClassName="transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
           <div className="flex size-full items-center justify-center">
             <ImageIcon className="size-8 text-ink-950/15" aria-hidden="true" />
