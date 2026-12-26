@@ -148,7 +148,7 @@ Every connection is tested before it is saved. S3-compatible providers run HeadB
 
 ### Supabase Storage
 1. Preferably use a **separate Supabase project only for storage**: its secret key has full access to that project.
-2. **Storage → New bucket**, keep *Public bucket* **off** (public buckets are rejected). If you set a file size limit, make it ≥ 100 MB. Supabase's Free plan caps files at 50 MB.
+2. **Storage → New bucket**, keep *Public bucket* **off** (public buckets are rejected). If you set a file size limit, make it ≥ 5 GB. Supabase's Free plan caps files at 50 MB.
 3. Copy the **Project URL** (*Project Settings → Data API*) and a **secret key** (*Project Settings → API Keys*; `sb_secret_…`, or the legacy `service_role` JWT). Anon/publishable keys are rejected with a clear message.
 
 ### Cloudflare R2
@@ -227,7 +227,7 @@ Without CORS, uploads fail in the browser with a network error even though *Test
 | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | bypasses RLS; used only after explicit ownership checks or for the public upload flow |
 | `STORAGE_ENCRYPTION_KEY` | **server only** | 32 random bytes, base64 or 64-char hex; encrypts every provider's secret. Generate: `npm run gen:key`. Falls back to the old name `R2_ENCRYPTION_KEY` |
 | `NEXT_PUBLIC_APP_URL` | links, QR, metadata | e.g. `https://droptogether.example.com` (no trailing slash) |
-| `MAX_UPLOAD_MB` | server (optional) | per-file limit, default `100` |
+| `MAX_UPLOAD_MB` | server (optional) | per-file limit, default `5120` (5 GB, the maximum) |
 | `ADMIN_EMAILS` | server (optional) | comma-separated emails allowed into the admin panel at `/dashboard/admin`; the email must be confirmed. Defaults to the project owner |
 
 `.env.local` is git-ignored. **Never commit it.** Changing `STORAGE_ENCRYPTION_KEY` makes saved storage secrets undecryptable, and organizers would have to re-enter them, so store the key in a secrets manager.

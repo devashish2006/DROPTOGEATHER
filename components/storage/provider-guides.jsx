@@ -69,7 +69,7 @@ function guideSteps(provider, bucketName) {
           title: "Create a private bucket",
           body: (
             <>
-              <b>Storage → New bucket</b>. Leave <b>Public bucket</b> off. If you set a file size limit, make it at least 100 MB. On the
+              <b>Storage → New bucket</b>. Leave <b>Public bucket</b> off. If you set a file size limit, make it at least 5 GB. On the
               Free plan Supabase caps files at 50 MB, so large videos need a paid plan.
             </>
           ),

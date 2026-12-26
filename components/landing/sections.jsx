@@ -202,7 +202,7 @@ const faqs = [
   { q: "Where are the files actually stored?", a: "In your own bucket on Supabase Storage, Cloudflare R2, Amazon S3 or Backblaze B2. DropTogether never stores your photos or videos. We keep only metadata such as file names, sizes and who uploaded them." },
   { q: "Are photos compressed?", a: "Never. Files are uploaded and downloaded byte-for-byte, including HEIC photos from iPhones and full-resolution MP4/MOV videos." },
   { q: "Can I share the gallery with people who didn't upload?", a: "Yes. Create a public gallery link with its own QR code. You can pause it, set an expiry, turn downloads off or revoke it at any time." },
-  { q: "What file types and sizes are supported?", a: "JPG, PNG, WEBP, HEIC, MP4 and MOV, up to 100 MB per file by default. You can also cap the total storage per event." },
+  { q: "What file types and sizes are supported?", a: "JPG, PNG, WEBP, HEIC, MP4 and MOV, up to 5 GB per file by default. You can also cap the total storage per event." },
   { q: "Can someone with the upload link see other people's uploads?", a: "No. Upload links can only add new files. Only you, signed in as the organizer, or people you give the separate gallery link to can browse them." },
 ];
 
