@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { formatDistanceToNowStrict, format } from "date-fns";
-import { Activity, CalendarHeart, Globe2, HardDrive, Images, LogIn, MapPin, Users } from "lucide-react";
+import { Activity, CalendarHeart, DatabaseZap, Globe2, HardDrive, Images, LogIn, MapPin, Users } from "lucide-react";
 import { requireAdminPage } from "@/lib/admin/auth";
-import { ACTIVITY_PAGE_SIZE, getAdminOverview, listActivity, listAdminUsers } from "@/lib/admin/server";
+import { ACTIVITY_PAGE_SIZE, AdminSetupError, getAdminOverview, listActivity, listAdminUsers } from "@/lib/admin/server";
 import { ACTIONS, actionLabel, deviceLabel, locationLabel } from "@/lib/admin/format";
 import { formatBytes } from "@/lib/validation/files";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/primitives";
@@ -314,6 +314,37 @@ async function ActivityTab({ page, userId, action }) {
   );
 }
 
+function SetupNeeded() {
+  return (
+    <Card className="border-amber-200 bg-amber-50/60 p-6">
+      <div className="flex items-start gap-4">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-100">
+          <DatabaseZap className="size-5 text-amber-700" aria-hidden="true" />
+        </div>
+        <div>
+          <h2 className="font-semibold text-ink-950">Run the admin database migration</h2>
+          <p className="mt-1 text-sm text-ink-700">
+            The admin panel needs the tables and functions in{" "}
+            <code className="rounded bg-white px-1.5 py-0.5 text-xs">supabase/migrations/20261212000000_admin_activity.sql</code>. Open
+            Supabase → SQL Editor, paste that file&apos;s contents and run it (or run <code className="rounded bg-white px-1.5 py-0.5 text-xs">npx supabase db push</code>), then
+            reload this page.
+          </p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** Renders a tab, or the setup notice when the migration is missing. */
+async function Guarded({ children }) {
+  try {
+    return await children();
+  } catch (e) {
+    if (e instanceof AdminSetupError) return <SetupNeeded />;
+    throw e;
+  }
+}
+
 export default async function AdminPage({ searchParams }) {
   await requireAdminPage();
   const sp = await searchParams;
@@ -340,9 +371,15 @@ export default async function AdminPage({ searchParams }) {
           </Link>
         ))}
       </nav>
-      {tab === "overview" && <Overview />}
-      {tab === "users" && <UsersTab q={typeof sp.q === "string" ? sp.q : ""} />}
-      {tab === "activity" && <ActivityTab page={page} userId={userId} action={action} />}
+      <Guarded>
+        {() =>
+          tab === "users"
+            ? UsersTab({ q: typeof sp.q === "string" ? sp.q : "" })
+            : tab === "activity"
+              ? ActivityTab({ page, userId, action })
+              : Overview()
+        }
+      </Guarded>
     </div>
   );
 }
